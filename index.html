@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Excel Alt Shortcuts Dashboard</title>
+<style>
+:root{--bg:#f6f8f6;--card:#fff;--tx:#14231a;--mut:#5d6f64;--ac:#1e8a4c;--bd:#dbe5de;--ac2:#e5f4ea;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1713;--card:#17231c;--tx:#e8f2eb;--mut:#93a89a;--ac:#3fbf74;--bd:#2a3a30;--ac2:#1d3326}}
+:root[data-theme="dark"]{--bg:#0f1713;--card:#17231c;--tx:#e8f2eb;--mut:#93a89a;--ac:#3fbf74;--bd:#2a3a30;--ac2:#1d3326}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px;max-width:1100px;margin:auto}
+h1{margin:0;font-size:24px}.sub{color:var(--mut);margin:4px 0 16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px}
+.n{font-size:26px;font-weight:700;color:var(--ac)}.l{font-size:12px;color:var(--mut)}
+.bar{height:8px;background:var(--ac2);border-radius:4px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--ac);width:0;transition:width .3s}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+input[type=search]{flex:1;min-width:180px;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font-size:15px}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:7px 12px;border-radius:20px}
+button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.chart{display:grid;gap:6px;margin-bottom:14px}.cr{display:grid;grid-template-columns:120px 1fr 24px;gap:8px;align-items:center;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.s{display:flex;gap:10px;align-items:center;cursor:pointer}.s.done{background:var(--ac2)}
+kbd{font-family:ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--bd);border-bottom-width:2px;border-radius:6px;padding:3px 7px;font-size:13px;white-space:nowrap}
+.d{font-size:14px}.c{font-size:11px;color:var(--mut)}.chk{margin-left:auto;font-size:18px;color:var(--ac)}
+.quiz{text-align:center;padding:20px}.q{font-size:20px;margin:10px 0}.ans{font-size:22px;min-height:34px;margin:10px 0}
+.spk{padding:3px 8px;font-size:14px;border-radius:14px;margin-left:auto}.spk+.chk{margin-left:4px}
+.vb{align-items:center;color:var(--mut);font-size:13px}.vb select{padding:7px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);max-width:200px}
+#vs{min-height:1.4em;color:var(--mut);font-size:13px;margin-bottom:10px}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.hint{color:var(--mut);font-size:12px;margin-top:14px}
+</style></head><body>
+<h1>Excel Alt Shortcuts</h1>
+<p class="sub">Interactive dashboard built from the “Excel With Inam Ul Haq – Alt Master Shortcuts” sheet. Tap a card to mark it learned.</p>
+<div class="stats">
+<div class="card"><div class="n" id="st-total">0</div><div class="l">Shortcuts</div></div>
+<div class="card"><div class="n" id="st-learn">0</div><div class="l">Learned</div></div>
+<div class="card"><div class="n" id="st-pct">0%</div><div class="l">Progress</div><div class="bar"><i id="pb"></i></div></div>
+<div class="card"><div class="n" id="st-show">0</div><div class="l">Showing</div></div>
+</div>
+<div class="card" style="margin-bottom:14px"><b style="font-size:14px">By category</b><div class="chart" id="chart" style="margin-top:8px"></div></div>
+<div class="row"><input type="search" id="q" placeholder="Search key or action (e.g. filter, Alt+H)…"><button id="mode">Quiz mode</button><button id="rst">Reset progress</button></div>
+<div class="row vb">
+<button id="sayall">🔊 Say all shown</button><button id="stop">⏹ Stop</button><button id="mic">🎙️ Ask by voice</button>
+<label for="voice">Voice</label><select id="voice"></select>
+<label for="rate">Speed</label><input type="range" id="rate" min="0.7" max="1.3" step="0.1" value="1" style="accent-color:var(--ac)">
+<button id="auto" aria-pressed="false">Auto-say in quiz: off</button>
+</div>
+<div id="vs" role="status" aria-live="polite">Tap 🔊 on any shortcut, or press “Ask by voice” and say, for example, “shortcut for freeze panes”.</div>
+<div class="row" id="chips"></div>
+<div id="view"></div>
+<p class="hint">Note: This Dashboard is Created By Sheikh Inam Ul Haq.</p>
+<script>
+const D=[
+["Alt+F1","Create Chart","Function keys"],["Alt+F2","Save As","Function keys"],["Alt+F4","Close Excel","Function keys"],["Alt+F8","Macro Dialog Box","Function keys"],["Alt+F11","VBA Editor","Function keys"],["Alt+=","AutoSum","Function keys"],
+["Alt+H","Go to Home Tab","Ribbon tabs"],["Alt+N","Go to Insert Tab","Ribbon tabs"],["Alt+P","Go to Page Layout Tab","Ribbon tabs"],["Alt+M","Go to Formulas Tab","Ribbon tabs"],["Alt+A","Go to Data Tab","Ribbon tabs"],["Alt+R","Go to Review Tab","Ribbon tabs"],["Alt+W","Go to View Tab","Ribbon tabs"],["Alt+Q","Tell Me / Search","Ribbon tabs"],["Alt+JC","Go to Drawich","Ribbon tabs"],["Alt+D","Go to Draw Tab","Ribbon tabs"],["Alt+Y","Go to Help Tab","Ribbon tabs"],
+["Alt+H+A","Open Font Dialog Box","Home & formatting"],["Alt+H+F+F","Open Font Dialog Box","Home & formatting"],["Alt+H+D","Apply Cell Style","Home & formatting"],["Alt+H+O+W","Adjust Column Width","Home & formatting"],["Alt+H+I","Hide","Home & formatting"],["Alt+H+U","Unhide","Home & formatting"],["Alt+H+C","Open Conditional Formatting","Home & formatting"],["Alt+H+C","Copy Formatting","Home & formatting"],
+["Alt+H+S","Currency Format","Home & formatting"],["Alt+H+%","Percent Format","Home & formatting"],["Alt+H+^","Scientific Format","Home & formatting"],["Alt+H+#","Date Format","Home & formatting"],["Alt+H+@","Time Format","Home & formatting"],["Alt+H+1","Number Format","Home & formatting"],["Alt+H+T","Insert Table","Home & formatting"],["Alt+H+V","Paste Special","Home & formatting"],["Alt+H+J","Wrap Text","Home & formatting"],["Alt+H+G","Merge & Center","Home & formatting"],["Alt+H+M","Merge Cells","Home & formatting"],["Alt+H+K","Insert Hyperlink","Home & formatting"],
+["Alt+N+V","Insert PivotTable","Insert & data"],["Alt+N+T","Insert Table","Insert & data"],["Alt+N+C","Insert Column","Insert & data"],["Alt+N+R","Insert Row","Insert & data"],["Alt+A+S","Sort A to Z","Insert & data"],["Alt+A+O","Sort Z to A","Insert & data"],["Alt+A+F","Filter","Insert & data"],["Alt+A+A","Clear Filter","Insert & data"],
+["Alt+W+F","Freeze Panes","View & windows"],["Alt+W+S","Split","View & windows"],["Alt+W+U","Switch Windows","View & windows"],["Alt+W+W","Maximize Window","View & windows"],["Alt+W+N","New Window","View & windows"],
+["Alt+Z","Undo","Quick tools"],["Alt+Y","Redo","Quick tools"],["Alt+;","Insert Current Date","Quick tools"],["Alt+'","Insert Current Time","Quick tools"],["Alt+Shift+$","Currency Format","Quick tools"],["Alt+Shift+%","Percentage Format","Quick tools"],["Alt+Shift+#","Date Format","Quick tools"],["Alt+Shift+@","Time Format","Quick tools"]
+].map((x,i)=>({id:i,k:x[0],d:x[1],c:x[2]}));
+const cats=[...new Set(D.map(x=>x.c))];
+let cat="All",qs="",quiz=false,learned=new Set(),qi=0,rev=false;
+const $=id=>document.getElementById(id);
+function filt(){const t=qs.toLowerCase();return D.filter(x=>(cat=="All"||x.c==cat)&&(!t||x.k.toLowerCase().includes(t)||x.d.toLowerCase().includes(t)))}
+function render(){
+ const f=filt();
+ $("st-total").textContent=D.length;$("st-learn").textContent=learned.size;
+ const p=Math.round(learned.size/D.length*100);$("st-pct").textContent=p+"%";$("pb").style.width=p+"%";$("st-show").textContent=f.length;
+ $("chips").innerHTML=["All",...cats].map(c=>`<button class="${c==cat?"on":""}" data-c="${c}">${c}</button>`).join("");
+ const mx=Math.max(...cats.map(c=>D.filter(x=>x.c==c).length));
+ $("chart").innerHTML=cats.map(c=>{const n=D.filter(x=>x.c==c).length,l=D.filter(x=>x.c==c&&learned.has(x.id)).length;return `<div class="cr"><span>${c}</span><div class="bar" style="margin:0"><i style="width:${n/mx*100}%;opacity:.35"></i><i style="width:${l/mx*100}%;margin-top:-8px"></i></div><span>${n}</span></div>`}).join("");
+ $("mode").classList.toggle("on",quiz);$("mode").textContent=quiz?"Back to list":"Quiz mode";
+ if(quiz){
+  if(!f.length){$("view").innerHTML='<div class="card quiz">No shortcuts match.</div>';return}
+  const x=f[qi%f.length];
+  $("view").innerHTML=`<div class="card quiz"><div class="c">${x.c} · ${qi%f.length+1}/${f.length}</div><div class="q">${x.d}</div><div class="ans">${rev?`<kbd>${x.k}</kbd>`:""}</div><button id="sq">🔊 Say</button> <button id="rv">${rev?"Next":"Reveal"}</button> ${rev?'<button id="got">Got it ✓</button>':""}</div>`;
+  $("sq").onclick=()=>speak([x],rev?0:1);
+  $("rv").onclick=()=>{if(rev){qi++;rev=false}else rev=true;render();if(auto){const f2=filt();if(f2.length)speak([f2[qi%f2.length]],rev?0:1)}};
+  if(rev)$("got").onclick=()=>{learned.add(x.id);qi++;rev=false;render()};
+ }else{
+  $("view").innerHTML=f.length?`<div class="grid">${f.map(x=>`<div class="card s ${learned.has(x.id)?"done":""}" data-i="${x.id}"><kbd>${x.k}</kbd><div><div class="d">${x.d}</div><div class="c">${x.c}</div></div><button class="spk" data-s="${x.id}" aria-label="Say shortcut for ${x.d}">🔊</button><span class="chk">${learned.has(x.id)?"✓":""}</span></div>`).join("")}</div>`:'<div class="card">No shortcuts match.</div>';
+ }
+}
+$("chips").onclick=e=>{const c=e.target.dataset.c;if(c){cat=c;qi=0;rev=false;render()}};
+$("view").onclick=e=>{const sp=e.target.closest(".spk");if(sp){speak([D[+sp.dataset.s]]);return}const s=e.target.closest(".s");if(s){const i=+s.dataset.i;learned.has(i)?learned.delete(i):learned.add(i);render()}};
+$("q").oninput=e=>{qs=e.target.value;qi=0;render()};
+$("mode").onclick=()=>{quiz=!quiz;rev=false;qi=0;render()};
+$("rst").onclick=()=>{learned.clear();render()};
+
+// ---- Voice assistant ----
+const sy=window.speechSynthesis;let auto=false;
+const SYM={"=":"equals",";":"semicolon","'":"apostrophe","%":"percent","^":"caret","#":"hash","@":"at","$":"dollar"};
+const keyWords=k=>k.split("+").map(t=>SYM[t]||t).join(", ");
+const vs=m=>$("vs").textContent=m;
+function loadVoices(){if(!sy)return;const all=sy.getVoices(),en=all.filter(v=>/^en/i.test(v.lang));$("voice").innerHTML=(en.length?en:all).map(v=>`<option>${v.name}</option>`).join("")}
+if(sy){loadVoices();sy.onvoiceschanged=loadVoices}else vs("Speech is not supported in this browser.");
+// mode 0: action + keys; mode 1: action only (quiz question)
+function speak(list,mode=0){
+ if(!sy){vs("Speech is not supported in this browser.");return}
+ sy.cancel();const v=sy.getVoices().find(x=>x.name===$("voice").value);
+ list.forEach(x=>{
+  const u=new SpeechSynthesisUtterance(mode?`${x.d}. What is the shortcut?`:`${x.d}. Press ${keyWords(x.k)}.`);
+  if(v){u.voice=v;u.lang=v.lang}u.rate=+$("rate").value;
+  u.onstart=()=>vs("🔊 "+x.d+" → "+x.k);sy.speak(u)});
+}
+$("sayall").onclick=()=>{const f=filt();f.length?speak(f):vs("No shortcuts to say.")};
+$("stop").onclick=()=>{if(sy)sy.cancel();vs("Stopped.")};
+$("auto").onclick=()=>{auto=!auto;$("auto").setAttribute("aria-pressed",auto);$("auto").classList.toggle("on",auto);$("auto").textContent="Auto-say in quiz: "+(auto?"on":"off")};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=$("mic");
+if(!SR)mic.style.display="none";else{
+ const r=new SR();r.lang="en-US";
+ mic.onclick=()=>{try{r.start();mic.textContent="Listening…"}catch(e){}};
+ r.onend=()=>mic.textContent="🎙️ Ask by voice";
+ r.onerror=e=>vs("Microphone: "+e.error+". Allow mic access and try again.");
+ r.onresult=e=>{
+  const q=e.results[0][0].transcript.toLowerCase();vs("Heard: “"+q+"”");
+  if(/\b(all|every)\b/.test(q))return $("sayall").click();
+  if(/\bstop\b/.test(q))return $("stop").click();
+  const t=q.replace(/(what is|what's|tell me|say|the|shortcut|shortcuts|for|of|to|how|do|i|key|keys)/g," ").replace(/\s+/g," ").trim();
+  const hit=t?D.filter(x=>x.d.toLowerCase().includes(t)||t.split(" ").every(w=>x.d.toLowerCase().includes(w))):[];
+  if(hit.length){qs=t;$("q").value=t;quiz=false;render();speak(hit.slice(0,5))}
+  else vs("No shortcut found for “"+(t||q)+"”. Try “freeze panes” or “sort”.")};
+}
+render();
+</script></body></html>
